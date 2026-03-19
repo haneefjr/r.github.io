@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IslandTracer - Sri Lanka's Premier Phone Intelligence Platform</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --primary-light: #60A5FA;
+            --secondary: #1E40AF;
+            --accent: #F97316;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --dark: #0F172A;
+            --darker: #020617;
+            --card: #1E293B;
+            --card-light: #334155;
+            --text: #F8FAFC;
+            --text-muted: #94A3B8;
+            --border: #475569;
+            --gradient-primary: linear-gradient(135deg, #3B82F6 0%, #1E40AF 100%);
+            --gradient-accent: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+            --gradient-dark: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-grid {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .floating-orbs {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 15s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            top: -10%;
+            left: -10%;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent);
+            bottom: -10%;
+            right: -10%;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 250px;
+            height: 250px;
+            background: var(--success);
+            top: 50%;
+            left: 50%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            -webkit-text-fill-color: white;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover {
+            color: var(--text);
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* Bubble Button Effect */
+        .btn {
+            position: relative;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.9rem;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.6);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-light);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--primary-light);
+        }
+
+        .btn-large {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 12px;
+        }
+
+        /* Enhanced Bubble Animation */
+        .bubble-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            border-radius: inherit;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: rise 4s ease-in infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rise {
+            0% {
+                bottom: -20px;
+                transform: translateX(0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            50% {
+                transform: translateX(var(--bubble-x, 20px)) scale(1);
+            }
+            100% {
+                bottom: 100%;
+                transform: translateX(var(--bubble-x-end, -20px)) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 8rem 2rem 4rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            margin-bottom: 4rem;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, #94A3B8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        .hero h1 span {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+
+        .hero h1 span::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-accent);
+            border-radius: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+
+        /* Search Section */
+        .search-container {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 700px;
+            margin: 0 auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .search-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .country-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--card-light);
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .country-selector:hover {
+            border-color: var(--primary);
+        }
+
+        .flag {
+            font-size: 1.5rem;
+        }
+
+        .country-info {
+            text-align: left;
+        }
+
+        .country-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .country-code {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .phone-input {
+            flex: 1;
+            background: var(--darker);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            color: var(--text);
+            font-size: 1.1rem;
+            font-family: 'Inter', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .phone-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .phone-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-btn {
+            position: relative;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 1rem 2rem;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(59, 130, 246, 0.6);
+        }
+
+        .search-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+            z-index: 0;
+        }
+
+        .search-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .search-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .security-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .security-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .security-item svg {
+            width: 16px;
+            height: 16px;
+            color: var(--success);
+        }
+
+        /* Features Grid */
+        .features-section {
+            margin: 6rem 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--gradient-primary);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.15);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 4rem 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Language Selector */
+        .language-bar {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 0.5rem;
+            display: flex;
+            gap: 0.25rem;
+            z-index: 1000;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .lang-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lang-btn.active {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .lang-btn:not(.active):hover {
+            color: var(--text);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Results Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(2, 6, 23, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlide 0.4s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: var(--card-light);
+            color: var(--text);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .close-btn:hover {
+            background: var(--danger);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .result-card {
+            background: var(--darker);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-avatar {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .result-info h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .result-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Trust Badges */
+        .trust-section {
+            margin-top: 4rem;
+            text-align: center;
+        }
+
+        .trust-badges {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            nav {
+                display: none;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-input-wrapper {
+                flex-direction: column;
+            }
+
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 2rem 1rem;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--darker);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Emergency Banner */
+        .emergency-banner {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(245, 158, 11, 0.1) 100%);
+            border: 1px solid var(--danger);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .emergency-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .emergency-number {
+            background: var(--danger);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-family: monospace;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <div class="bg-grid"></div>
+        <div class="floating-orbs">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">#</div>
+                IslandTracer
+            </div>
+            <nav>
+                <a href="#about">About Us</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#data-sources">Data Sources</a>
+                <div class="nav-actions">
+                    <button class="btn btn-outline" onclick="showBubbleEffect(this)">Sign In</button>
+                    <button class="btn btn-primary" onclick="showBubbleEffect(this)">Sign Up</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-badge">
+                🇱🇰 #1 Phone Intelligence Platform in Sri Lanka
+            </div>
+            <h1>Reverse <span>Phone Lookup</span></h1>
+            <p class="subtitle">The most searched. The most trusted. Identify any Sri Lankan number instantly with 99.9% accuracy.</p>
+
+            <!-- Search Container -->
+            <div class="search-container">
+                <div class="search-header">
+                    <div class="country-selector">
+                        <span class="flag">🇱🇰</span>
+                        <div class="country-info">
+                            <div class="country-name">Sri Lanka</div>
+                            <div class="country-code">+94</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="search-input-wrapper">
+                    <input type="tel" class="phone-input" id="phoneInput" placeholder="Ex: 77-123-4567" maxlength="10">
+                    <button class="search-btn" onclick="initiateLookup(this)">
+                        <span>🔍</span>
+                        <span>Search</span>
+                        <div class="bubble-container" id="searchBubbles"></div>
+                    </button>
+                </div>
+                <div class="security-indicators">
+                    <div class="security-item">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        256-bit SSL Encrypted
+                    </div>
+                    <div class="security-item">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        GDPR Compliant
+                    </div>
+                    <div class="security-item">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        2M+ Active Users
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Banner -->
+            <div class="emergency-banner">
+                <div class="emergency-item">
+                    <span>🚨</span> Police <span class="emergency-number">119</span>
+                </div>
+                <div class="emergency-item">
+                    <span>🚑</span> Ambulance <span class="emergency-number">110</span>
+                </div>
+                <div class="emergency-item">
+                    <span>🔥</span> Fire <span class="emergency-number">110</span>
+                </div>
+                <div class="emergency-item">
+                    <span>📞</span> Tourist Police <span class="emergency-number">1912</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <div class="stat-item">
+                <h3>99.9%</h3>
+                <p>Accuracy Rate</p>
+            </div>
+            <div class="stat-item">
+                <h3>15M+</h3>
+                <p>Numbers Tracked</p>
+            </div>
+            <div class="stat-item">
+                <h3>2.5M</h3>
+                <p>Spam Blocked</p>
+            </div>
+            <div class="stat-item">
+                <h3>50ms</h3>
+                <p>Lookup Speed</p>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section" id="features">
+            <div class="section-header">
+                <h2>Phone Number Lookup Provides</h2>
+                <p>Comprehensive intelligence on any Sri Lankan phone number</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">👤</div>
+                    <h3>Owner's Full Name</h3>
+                    <p>The owner's full name is the most crucial detail linked to any phone number, displayed at the top of every search report with verification status.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📡</div>
+                    <h3>Carrier Intelligence</h3>
+                    <p>Instant identification of Dialog, Mobitel, Hutch, or Airtel networks with real-time porting status and network quality metrics.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📍</div>
+                    <h3>Location Data</h3>
+                    <p>District and province identification based on number prefixes. Includes timezone and geographic coordinates when available.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Spam Protection</h3>
+                    <p>AI-powered detection of scam calls, telemarketers, and fraud patterns specific to Sri Lankan threat landscapes.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Social Media Links</h3>
+                    <p>Connect phone numbers to Facebook, LinkedIn, Instagram, and WhatsApp business accounts for complete digital profiles.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏢</div>
+                    <h3>Business Verification</h3>
+                    <p>Verified business caller ID with Registrar of Companies data, ratings, and operational status for Sri Lankan enterprises.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h3>Family Information</h3>
+                    <p>Discover connected individuals at the same address with age verification and alternative contact numbers.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚗</div>
+                    <h3>Vehicle Verification</h3>
+                    <p>Integration with Department of Motor Vehicles for driver verification and vehicle ownership validation.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏦</div>
+                    <h3>Fraud Alerts</h3>
+                    <p>Real-time banking fraud alerts synced with Central Bank of Sri Lanka and financial institution security networks.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trust Section -->
+        <section class="trust-section">
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Trusted by leading Sri Lankan organizations</p>
+            <div class="trust-badges">
+                <div class="trust-item">🏛️ Central Bank Certified</div>
+                <div class="trust-item">🛡️ TRCSL Registered</div>
+                <div class="trust-item">🔒 ISO 27001 Compliant</div>
+                <div class="trust-item">📋 GDPR Ready</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Language Selector -->
+    <div class="language-bar">
+        <button class="lang-btn active" onclick="setLanguage('en', this)">English</button>
+        <button class="lang-btn" onclick="setLanguage('si', this)">සිංහල</button>
+        <button class="lang-btn" onclick="setLanguage('ta', this)">தமிழ்</button>
+    </div>
+
+    <!-- Results Modal -->
+    <div class="modal-overlay" id="resultsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>📋 Lookup Results</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="loading" id="loadingState">
+                    <div class="spinner"></div>
+                    <p>Scanning Sri Lankan telecom databases...</p>
+                </div>
+                <div id="resultsContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sri Lankan carrier database
+        const carrierData = {
+            '070': { name: 'SLT Mobitel', type: 'Mobile', color: '#0078D4' },
+            '071': { name: 'SLT Mobitel', type: 'Mobile', color: '#0078D4' },
+            '072': { name: 'Hutch', type: 'Mobile', color: '#FF6B00' },
+            '074': { name: 'Dialog', type: 'Mobile', color: '#E31937' },
+            '075': { name: 'Dialog (Airtel)', type: 'Mobile', color: '#E31937' },
+            '076': { name: 'Dialog', type: 'Mobile', color: '#E31937' },
+            '077': { name: 'Dialog', type: 'Mobile', color: '#E31937' },
+            '078': { name: 'Hutch', type: 'Mobile', color: '#FF6B00' }
+        };
+
+        const districtData = {
+            '011': 'Colombo', '021': 'Jaffna', '023': 'Mannar', '024': 'Vavuniya',
+            '025': 'Anuradhapura', '026': 'Trincomalee', '027': 'Polonnaruwa',
+            '031': 'Negombo', '032': 'Chilaw', '033': 'Gampaha', '034': 'Kalutara',
+            '035': 'Kegalle', '036': 'Avissawella', '037': 'Kurunegala', '038': 'Panadura',
+            '041': 'Matara', '045': 'Ratnapura', '047': 'Hambantota', '051': 'Hatton',
+            '052': 'Nuwara Eliya', '054': 'Nawalapitiya', '055': 'Badulla', '057': 'Bandarawela',
+            '063': 'Ampara', '065': 'Batticaloa', '066': 'Matale', '067': 'Kalmunai',
+            '081': 'Kandy', '091': 'Galle'
+        };
+
+        // Bubble effect on buttons
+        function showBubbleEffect(btn) {
+            const container = document.createElement('div');
+            container.className = 'bubble-container';
+            btn.appendChild(container);
+
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+                    const size = Math.random() * 15 + 5;
+                    bubble.style.width = size + 'px';
+                    bubble.style.height = size + 'px';
+                    bubble.style.left = Math.random() * 100 + '%';
+                    bubble.style.setProperty('--bubble-x', (Math.random() * 40 - 20) + 'px');
+                    bubble.style.setProperty('--bubble-x-end', (Math.random() * 40 - 20) + 'px');
+                    bubble.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                    container.appendChild(bubble);
+
+                    setTimeout(() => bubble.remove(), 4000);
+                }, i * 200);
+            }
+
+            setTimeout(() => container.remove(), 5000);
+        }
+
+        // Phone lookup function
+        function initiateLookup(btn) {
+            showBubbleEffect(btn);
+
+            const phoneInput = document.getElementById('phoneInput');
+            const phone = phoneInput.value.trim().replace(/[^0-9]/g, '');
+
+            if (phone.length < 9) {
+                alert('Please enter a valid Sri Lankan phone number');
+                return;
+            }
+
+            const modal = document.getElementById('resultsModal');
+            const loading = document.getElementById('loadingState');
+            const content = document.getElementById('resultsContent');
+
+            modal.classList.add('active');
+            loading.classList.add('active');
+            content.innerHTML = '';
+
+            // Simulate lookup delay
+            setTimeout(() => {
+                loading.classList.remove('active');
+                displayResults(phone);
+            }, 2000);
+        }
+
+        function displayResults(phone) {
+            const prefix = phone.substring(0, 3);
+            const carrier = carrierData[prefix] || { name: 'Unknown Carrier', type: 'Unknown', color: '#6B7280' };
+
+            // Generate mock data based on phone number
+            const isSpam = Math.random() > 0.8;
+            const isBusiness = Math.random() > 0.7;
+            const names = ['Amal Perera', 'Samanthi Silva', 'Rajesh Kumar', 'Fatima Noor', 'Dinesh Fernando', 'Lakmal Bandara'];
+            const name = names[parseInt(phone.slice(-1)) % names.length];
+            const districts = Object.values(districtData);
+            const district = districts[parseInt(phone.slice(-2)) % districts.length];
+
+            const content = document.getElementById('resultsContent');
+            content.innerHTML = `
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="result-avatar">${name.charAt(0)}</div>
+                        <div class="result-info">
+                            <h3>${name}</h3>
+                            <p>+94 ${phone}</p>
+                        </div>
+                        <span class="badge ${isSpam ? 'badge-danger' : 'badge-success'}">
+                            ${isSpam ? '⚠️ High Risk' : '✓ Verified'}
+                        </span>
+                    </div>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Carrier</span>
+                            <span class="detail-value" style="color: ${carrier.color}">${carrier.name}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Number Type</span>
+                            <span class="detail-value">${carrier.type}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">District</span>
+                            <span class="detail-value">${district}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Province</span>
+                            <span class="detail-value">${getProvince(district)}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Spam Score</span>
+                            <span class="detail-value">${isSpam ? '85/100' : '12/100'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Reports</span>
+                            <span class="detail-value">${isSpam ? '23 reports' : '0 reports'}</span>
+                        </div>
+                    </div>
+                </div>
+
+                ${isBusiness ? `
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="result-avatar" style="background: var(--gradient-accent);">🏢</div>
+                        <div class="result-info">
+                            <h3>Business Profile</h3>
+                            <p>Registered Entity Detected</p>
+                        </div>
+                        <span class="badge badge-success">Verified Business</span>
+                    </div>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Business Name</span>
+                            <span class="detail-value">${name} Enterprises (Pvt) Ltd</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Registration</span>
+                            <span class="detail-value">PV-12345</span>
+                        </div>
+                    </div>
+                </div>
+                ` : ''}
+
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="result-avatar" style="background: var(--gradient-dark);">🛡️</div>
+                        <div class="result-info">
+                            <h3>Security Analysis</h3>
+                            <p>Real-time threat assessment</p>
+                        </div>
+                    </div>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Fraud Database</span>
+                            <span class="detail-value">${isSpam ? '⚠️ Flagged' : '✓ Clean'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Bank Verification</span>
+                            <span class="detail-value">${isSpam ? '❌ Failed' : '✓ Passed'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Social Profiles</span>
+                            <span class="detail-value">${Math.random() > 0.5 ? '3 found' : 'None'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Last Activity</span>
+                            <span class="detail-value">${Math.floor(Math.random() * 24)} hours ago</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button class="btn btn-primary btn-large" style="flex: 1;" onclick="showBubbleEffect(this)">
+                        📞 Call Now
+                    </button>
+                    <button class="btn btn-outline btn-large" style="flex: 1;" onclick="showBubbleEffect(this)">
+                        🚫 Block Number
+                    </button>
+                    <button class="btn btn-outline btn-large" style="flex: 1;" onclick="showBubbleEffect(this)">
+                        ⚠️ Report Spam
+                    </button>
+                </div>
+            `;
+        }
+
+        function getProvince(district) {
+            const provinces = {
+                'Western': ['Colombo', 'Negombo', 'Gampaha', 'Kalutara', 'Panadura', 'Avissawella'],
+                'Central': ['Kandy', 'Matale', 'Nuwara Eliya', 'Hatton', 'Nawalapitiya'],
+                'Southern': ['Galle', 'Matara', 'Hambantota'],
+                'Northern': ['Jaffna', 'Mannar', 'Vavuniya'],
+                'Eastern': ['Ampara', 'Batticaloa', 'Trincomalee', 'Kalmunai'],
+                'North Western': ['Kurunegala', 'Chilaw', 'Puttalam'],
+                'North Central': ['Anuradhapura', 'Polonnaruwa'],
+                'Uva': ['Badulla', 'Bandarawela', 'Monaragala'],
+                'Sabaragamuwa': ['Ratnapura', 'Kegalle']
+            };
+
+            for (const [province, districts] of Object.entries(provinces)) {
+                if (districts.includes(district)) return province;
+            }
+            return 'Unknown';
+        }
+
+        function closeModal() {
+            document.getElementById('resultsModal').classList.remove('active');
+        }
+
+        function setLanguage(lang, btn) {
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            showBubbleEffect(btn);
+
+            const translations = {
+                'si': {
+                    title: 'දුරකථන අංක සෙවීම',
+                    subtitle: 'වඩාත්ම විශ්වසනීය. ශ්‍රී ලංකාවේ #1 දුරකථන බුද්ධි පද්ධතිය.',
+                    search: 'සොයන්න',
+                    placeholder: 'උදා: 77-123-4567'
+                },
+                'ta': {
+                    title: 'தொலைபேசி தேடல்',
+                    subtitle: 'மிகவும் நம்பகமானது. இலங்கையின் #1 தொலைபேசி நுண்ணறிவு அமைப்பு.',
+                    search: 'தேடு',
+                    placeholder: 'எ.கா: 77-123-4567'
+                },
+                'en': {
+                    title: 'Reverse Phone Lookup',
+                    subtitle: 'The most searched. The most trusted. Identify any Sri Lankan number instantly with 99.9% accuracy.',
+                    search: 'Search',
+                    placeholder: 'Ex: 77-123-4567'
+                }
+            };
+
+            const t = translations[lang];
+            document.querySelector('h1').innerHTML = lang === 'en' ? 
+                `${t.title.split(' ')[0]} <span>${t.title.split(' ').slice(1).join(' ')}</span>` : t.title;
+            document.querySelector('.subtitle').textContent = t.subtitle;
+            document.querySelector('.search-btn span:last-child').textContent = t.search;
+            document.getElementById('phoneInput').placeholder = t.placeholder;
+        }
+
+        // Close modal on outside click
+        document.getElementById('resultsModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Enter key support
+        document.getElementById('phoneInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                initiateLookup(document.querySelector('.search-btn'));
+            }
+        });
+
+        // Add bubble effect to all buttons on hover
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('mouseenter', function() {
+                if (!this.querySelector('.bubble-container')) {
+                    showBubbleEffect(this);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
